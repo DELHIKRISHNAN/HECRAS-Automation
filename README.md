@@ -1,226 +1,182 @@
 # RiverMAE
 
-Self-supervised masked transformer for HEC-RAS river cross-sections.
+River models in HEC-RAS are built from surveyed cross-sections, and some of them are often
+missing. The usual answer is to interpolate linearly between the neighbours, which ignores
+everything else that is known about the river. This project asks whether a small transformer,
+trained by hiding parts of cross-sections, does better on rivers it has never seen.
 
-**Research question:** can one transformer, pretrained by hiding parts of river
-cross-sections, fill in missing sections, find survey errors and detect bank
-stations better than simple methods, on rivers it has never seen?
-
-**Status:** Phases 4 (the transformer), 5 (uncertainty) and 6 (survey errors) are done on
-terrain-based data, with one seed. For missing sections, the model is a little better than
-linear interpolation. Its 90% ranges cover 87 to 88% on a new watershed. For survey errors,
-simple rules are as good or better. Phase 7 (bank detection) stopped after its first check,
-because the bank labels were very likely made by software. Surveyed data is still missing.
-
-## Results
-
-| Task | Baselines | RiverMAE |
-|---|---|---|
-| A. Generate a missing section | See below | See below |
-| B. Find survey errors | See below (best) | See below |
-| C. Detect bank stations | Not measured, labels are not usable | Not measured, labels are not usable |
-
-### Task A: one hidden section
-
-180 test rivers, 3018 sections. Lower is better. Brackets show 95% intervals from a
-bootstrap over rivers. Full tables: [test](results/phase4_model_test.md),
-[validation](results/phase4_model_validation.md).
-
-| Method | Elevation RMSE (m), mean | Lowest bed error (m), mean | Conveyance error (share), median |
-|---|---|---|---|
-| Copy the nearest section | 1.86 [1.73, 2.01] | 0.99 [0.91, 1.07] | 1.27 [1.14, 1.37] |
-| Linear interpolation | 1.25 [1.15, 1.35] | 0.41 [0.38, 0.44] | 0.33 [0.30, 0.37] |
-| Linear, lowest points matched | 1.25 [1.16, 1.36] | 0.33 [0.30, 0.36] | 0.33 [0.31, 0.38] |
-| PCA + Gaussian process | 1.36 [1.25, 1.49] | 0.41 [0.37, 0.46] | 0.36 [0.34, 0.40] |
-| **RiverMAE** (one seed) | 1.18 [1.09, 1.28] | 0.33 [0.30, 0.36] | 0.32 [0.29, 0.34] |
-
-The brackets overlap because rivers differ a lot. Comparing every river with itself is
-fairer: RiverMAE is 0.070 m [0.058, 0.082] better than linear interpolation in elevation,
-about 6%. At the bed it is only 0.005 m [0.001, 0.009] better than linear interpolation
-with the lowest points matched, which has no practical value. With two or three hidden
-sections, some of the area and conveyance differences are ties.
+**Short answer:** a little. Its elevation error is 6% lower than that of linear
+interpolation. For finding survey mistakes, a simple rule is better than the transformer.
 
 ![RiverMAE and the baselines on the test rivers](results/phase4_model_test.png)
 
+## Main results
+
+One hidden section, 180 test rivers from a watershed that was not used for training,
+3018 sections, one seed. Lower is better. Brackets: 95% interval over rivers.
+
+| Method | Elevation RMSE (m) | Lowest bed error (m) | Conveyance error (%) |
+|---|---|---|---|
+| Copy the nearest section | 1.86 [1.73, 2.01] | 0.99 [0.91, 1.07] | 127 [114, 137] |
+| Linear interpolation | 1.25 [1.15, 1.35] | 0.41 [0.38, 0.44] | 33 [30, 37] |
+| Linear, lowest points matched | 1.25 [1.16, 1.36] | 0.33 [0.30, 0.36] | 33 [31, 38] |
+| PCA + Gaussian process | 1.36 [1.25, 1.49] | 0.41 [0.37, 0.46] | 36 [34, 40] |
+| **RiverMAE** | 1.18 [1.09, 1.28] | 0.33 [0.30, 0.36] | 32 [29, 34] |
+
+Elevation and bed errors are means over rivers, conveyance errors are medians at half depth.
+Each river compared with itself: RiverMAE is 0.070 m [0.058, 0.082] better than
+linear interpolation. At the bed it is 0.005 m better than the best baseline, which has no
+practical value. With 2 or 3 hidden sections, some hydraulic differences are ties
+([all tables](results/phase4_model_test.md)).
+
 **The test rivers were used twice.** The first version predicted beds that were too high
-([its results](results/phase4_first_version_test.md)). The cause was found on validation
-rivers and fixed with a separate output for the lowest level, which was planned from the
-start but missing. The test rivers were then scored again.
+(0.42 m error, [its results](results/phase4_first_version_test.md)). The cause was found on
+validation rivers and fixed with a separate output for the lowest level. That output was planned
+from the start, but missing.
 
-These sections come from terrain data with a channel drawn by software, so the results
-are about the shape of the terrain, not about real riverbeds.
+| Question | Answer | Details |
+|---|---|---|
+| A. Generate a missing section? | 6% better than linear interpolation | [numbers](results/phase4_model_test.md) |
+| Can its 90% ranges be trusted? | 87.3% covered in a new watershed, 90.3% in a known one | [numbers](results/phase5_uncertainty.md) |
+| B. Find survey mistakes? | A simple rule is better | [numbers](results/phase6_survey_errors.md) |
+| C. Detect bank stations? | Not measured: the labels were very likely made by software | [evidence](results/phase7_bank_labels.md) |
 
-## How the model works
+The [report](report/report.pdf) explains everything on 4 pages.
 
-1. Nine neighbouring sections form a window. Each section becomes 64 points and 4 widths.
-   These points alone cost 0.075 m of RMSE, so they do not limit the result.
-2. The hidden numbers are deleted. Only then are the slope of the river and the scale
-   computed, so they cannot contain the answer. A test replaces hidden numbers by NaN and
-   checks that nothing changes.
-3. Points are grouped into patches of 8. The encoder reads the visible patches only, and a
-   small decoder fills in the hidden ones. The model has about 2.3 million parameters.
-4. The output is a correction to linear interpolation. An untrained model is therefore
-   exactly as good as linear interpolation, and training can only move away from it.
-5. Hidden patches are also told how high the visible neighbours are at the same distance in
-   metres from the channel.
+## How it works
 
-![Training history](results/phase4_training.png)
+1. **Read.** Nine neighbouring sections form a window. Each becomes 64 points and 4 widths. These
+   points alone cost 0.075 m of RMSE, so they do not limit the result.
+2. **Hide.** Hidden numbers are deleted first. Only then are the slope of the river and the scale
+   computed. A test replaces hidden numbers by NaN and checks that no prediction changes.
+3. **Fill in.** The encoder of the transformer reads the visible patches only, and a small decoder
+   fills in the hidden ones (2.3 million parameters). The output is a correction to linear
+   interpolation, so an untrained model equals linear interpolation.
+4. **Add a range.** Split conformal prediction sets the size of the ranges on 609
+   calibration rivers. Each river has the same weight, because its sections are not independent.
+5. **Check.** Whole watersheds are kept apart, and intervals come from drawing whole rivers.
 
-### Which parts are needed
+### Ranges
 
-Compared on validation rivers, one seed ([numbers](results/phase4_model_validation.md)):
+| Method | Truth inside (%) | Mean width (m) | Rivers with less than 80% inside |
+|---|---|---|---|
+| **RiverMAE**, calibrated | 87.3 [86.3, 88.4] | 3.48 | 13% |
+| RiverMAE, same width everywhere | 82.5 [80.4, 84.4] | 2.99 | 38% |
+| Gaussian process, its own ranges | 88.6 [86.8, 90.3] | 4.48 | 23% |
+| Gaussian process, calibrated | 81.2 [78.9, 83.5] | 3.38 | 41% |
 
-| Change | Elevation RMSE, one hidden section |
-|---|---|
-| Hide whole sections only, no stretches or random patches | 0.009 m [0.006, 0.011] better |
-| No distance along the river | Not measured yet |
-| No view at equal metres from the channel | Not measured yet |
-| 50% and 25% of the training rivers | Not measured yet |
+The target was 90%. It is missed on the test rivers, because the method assumes new rivers that are
+like the calibration rivers. The test watershed is different: the mean error is 0.91 m there and
+0.65 m at home.
 
-Mixing three ways of hiding did not help this task. The main model still uses the mix,
-because error detection needs a model that can fill in parts of a section.
+![Examples of ranges](results/phase5_examples.png)
+
+### Survey mistakes
+
+All mistakes are **synthetic** and were put into clean test sections. Share found:
+
+| Synthetic mistake | Spike rule | Linear interpolation | RiverMAE |
+|---|---|---|---|
+| Wrong digit | 56% | 44% | 47% |
+| Swapped digits | 64% | 48% | 54% |
+| Missing decimal point | 100% | 100% | 100% |
+| Level shift | - | 52% | 51% |
+| Feet and metres | - | 100% | 100% |
+| False alarms per 100 clean sections, single values | 2.6 | 7.7 | 7.1 |
+
+The spike rule compares a point with the two points beside it. The checks only flag, they never
+change a value.
 
 ### Where it fails
 
 ![Ten worst sections](results/phase4_worst.png)
 
-The worst sections lie in high valleys and look unlike both neighbours: a side of the
-valley ends much higher or further away than the neighbours suggest. Linear interpolation
-fails on the same sections (85% of the worst 5% are shared), so the information is mostly
-missing from the neighbours. Numbers: [phase4_worst.json](results/phase4_worst.json).
+The worst sections lie in high valleys and look unlike both neighbours. Linear interpolation fails on
+the same ones: 85% of the worst 5% are shared.
 
-## How sure is the model?
+### Which parts are needed
 
-Every prediction comes with a range that should contain the truth at 90% of the places.
-Its size is set on 609 calibration rivers and checked on the 180 test rivers
-([all numbers](results/phase5_uncertainty.md)). One section hidden:
+Hiding only whole sections during training was 0.009 m better on validation rivers than the mix of
+three ways that the main model uses. Not measured yet: the effect of the distance along the river, of
+the view at equal metres from the channel, and of fewer training rivers, and the spread over 3 seeds.
 
-| Method | Truth inside the range | Mean width (m) | Rivers with less than 80% inside |
-|---|---|---|---|
-| **RiverMAE**, calibrated | 87.3% [86.3, 88.4] | 3.48 | 13.3% |
-| RiverMAE, same width everywhere | 82.5% [80.4, 84.4] | 2.99 | 38.3% |
-| Gaussian process, its own ranges | 88.6% [86.8, 90.3] | 4.48 | 22.8% |
-| Gaussian process, calibrated | 81.2% [78.9, 83.5] | 3.38 | 40.6% |
+## How to run it
 
-![Coverage of the ranges](results/phase5_coverage.png)
-
-**The target of 90% is missed.** The method assumes that new rivers are like the
-calibration rivers. Within one watershed that holds, and 90.3% is covered. The test
-watershed is different, and the average error there is 0.91 m instead of 0.65 m.
-
-What the guarantee says: for a random place in a random section of a new river *of the same
-kind*, the chance to be inside is at least 90%. It does not promise 90% for each river, for
-each section, or for another region. A range for a whole section at once is much wider:
-7.94 m, and 83.5% of the test sections lie completely inside.
-
-![Examples of ranges](results/phase5_examples.png)
-
-## Task B: finding mistakes in surveys
-
-**All mistakes here are synthetic.** They were put into 3018 clean test sections on
-purpose. Limits were chosen on validation rivers for 5 false alarms per 100 clean sections.
-The table shows the share of mistakes found ([all numbers](results/phase6_survey_errors.md)).
-
-| Mistake | Spike rule | Linear interpolation | RiverMAE |
-|---|---|---|---|
-| Wrong digit | **55.6%** | 44.3% | 47.0% |
-| Swapped digits | **64.4%** | 48.2% | 54.3% |
-| Missing decimal point | 100% | 100% | 100% |
-| Whole section shifted | does not apply | 52.4% | 51.1% (tie) |
-| Feet and metres mixed up | does not apply | 100% | 100% |
-| False alarms per 100 clean sections, single values | **2.6** | 7.7 | 7.1 |
-
-![Precision and recall](results/phase6_survey_errors.png)
-
-**A simple rule beats the transformer at finding mistyped values.** The spike rule compares
-a point with the two points beside it and needs no model. RiverMAE is better than linear
-interpolation there, but for shifted sections it is only a tie. The tool should therefore
-use the spike rule for single values and linear interpolation for shifted sections.
-
-No method finds a single wrong value below 0.5 m, and the overall numbers depend on how many
-mistakes are that small. The points here lie close together, because they come from terrain
-data. In a real survey with few points, the spike rule may be weaker. Not measured yet.
-The checks only flag. They never change a value.
-
-## Task C: why there is no bank detection result
-
-The bank stations in the Texas files were very likely set by software, not by a person
-looking at the river ([evidence](results/phase7_bank_labels.md)):
-
-- In 84.8% of 44860 sections, one water level explains both banks. If one bank is moved by
-  1 to 3 points, this drops to 23.1%.
-- The level fits the computed 10-year flood: the median difference is 0.02 m. In 37.4% of
-  the sections, both banks are exactly the edge of that flood. For the 25-year flood it is 8.2%.
-- The channel itself is not measured either. All 39812 sections that come with a model
-  description say "Field data contains a calculated trapezoidal channel".
-
-![Banks at the edge of a computed flood](results/phase7_bank_labels.png)
-
-A model trained on these labels would learn to guess a flood level. A good score would look
-like bank detection and would not be. Task C needs sections with banks placed by a
-surveyor. The same limit applies to the lowest bed level in Task A: it measures how
-well a method copies a calculated channel.
-
-## Geometry code checked on real files
-
-One FEMA watershed in Texas (HUC8 12090301), from
-[results/phase1_checks.json](results/phase1_checks.json):
-
-| Check | Result |
-|---|---|
-| Files identical after reading and writing | 2455 of 2455 |
-| Cross-sections read | 45847 (includes 76 leftover backup files) |
-| Flow area within 1% of HEC-RAS | 99.8% of 248100 rows |
-| Conveyance within 1% of HEC-RAS | 96.0% of 248100 rows |
-
-The comparison leaves out sections with ineffective areas, obstructions or levees,
-and rows with a slope below 0.0001. These files contain no bridges, so keeping
-bridges unchanged is tested only on a small synthetic file.
-
-## Data
-
-See the [data report](results/phase2_data_report.md). Rivers are split by watershed, and
-[data/splits.csv](data/splits.csv) lists the split of every river. In the Texas data the
-bottom of the channel looks drawn by software, so it cannot show how well a method
-predicts a real riverbed.
-
-![Six training cross-sections](results/phase2_six_sections.png)
-
-## Setup (Windows PowerShell, Python 3.11)
+Windows PowerShell, Python 3.11. Training takes about 35 minutes on 2 processor cores.
 
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pip install -r requirements-model.txt
 .\.venv\Scripts\python.exe -m pip install --no-deps -e .
-```
-
-## Checks
-
-```powershell
-.\.venv\Scripts\python.exe -m ruff check .
-.\.venv\Scripts\python.exe -m ruff format --check .
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-To repeat the work on real files, download the archive listed in
-[data/MANIFEST.csv](data/MANIFEST.csv) into `data/raw/ble_12090301/`, then run:
+Download the archive listed in [data/MANIFEST.csv](data/MANIFEST.csv) into
+`data/raw/ble_12090301/`. Then, in this order:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts\check_geometry.py data\raw\ble_12090301\12090301_Models.zip
-.\.venv\Scripts\python.exe scripts\build_dataset.py
-.\.venv\Scripts\python.exe scripts\run_baselines.py validation
-.\.venv\Scripts\python.exe scripts\run_baselines.py test
-.\.venv\Scripts\python.exe scripts\plot_baselines.py
-.\.venv\Scripts\python.exe scripts\train_mae.py overfit
-.\.venv\Scripts\python.exe scripts\train_mae.py main
-.\.venv\Scripts\python.exe scripts\train_mae.py ablations
-.\.venv\Scripts\python.exe scripts\run_model.py validation
-.\.venv\Scripts\python.exe scripts\run_model.py test
-.\.venv\Scripts\python.exe scripts\plot_model.py
-.\.venv\Scripts\python.exe scripts\run_uncertainty.py
-.\.venv\Scripts\python.exe scripts\plot_uncertainty.py
-.\.venv\Scripts\python.exe scripts\run_survey_errors.py
-.\.venv\Scripts\python.exe scripts\plot_survey_errors.py
-.\.venv\Scripts\python.exe scripts\check_banks.py data\raw\ble_12090301\12090301_Models.zip
+$py = ".\.venv\Scripts\python.exe"
+$zip = "data\raw\ble_12090301\12090301_Models.zip"
+& $py scripts\check_geometry.py $zip
+& $py scripts\build_dataset.py
+& $py scripts\run_baselines.py validation
+& $py scripts\run_baselines.py test
+& $py scripts\train_mae.py overfit
+& $py scripts\train_mae.py main
+& $py scripts\train_mae.py ablations
+& $py scripts\run_model.py validation
+& $py scripts\run_model.py test
+& $py scripts\plot_model.py
+& $py scripts\run_uncertainty.py
+& $py scripts\plot_uncertainty.py
+& $py scripts\run_survey_errors.py
+& $py scripts\plot_survey_errors.py
+& $py scripts\check_banks.py $zip
+& $py -m pip install reportlab
+& $py scripts\build_report.py
 ```
+
+The last script writes this file and the report. Do not edit them by hand: change the templates in
+`report/`.
+
+## Data and licences
+
+- **Source:** FEMA Base Level Engineering models for the Lower Colorado-Cummins watershed in Texas
+  (HUC8 12090301), from the [estBFE Viewer](https://webapps.usgs.gov/infrm/estBFE/). After cleaning:
+  2329 rivers and 38349 sections ([data report](results/phase2_data_report.md)).
+- **Terms:** FEMA offers the data to the public for free download. No licence text was found, so the
+  models are not included here. Read the disclaimer of the viewer before you use them.
+- **Geometry code:** 2455 of 2455 files are identical after reading and writing. Flow area
+  agrees with HEC-RAS within 1% for 99.8% of 248100 rows, conveyance for
+  96.0% ([checks](results/phase1_checks.json)).
+- **Libraries:** only free and open-source ones.
+
+## Limitations
+
+- **All rivers are in one region of Texas.** Nothing here was tested on Indian rivers, or on any other
+  region.
+- **The sections come from terrain data, not from surveys.** They may miss the riverbed under water.
+- **The channel is calculated.** All 39812 sections with a model description say that it is a
+  calculated trapezoid. The bed error shows how well a method copies that shape.
+- **The bank stations follow a computed 10-year flood.** They also decide which parts of two sections
+  are matched with each other, for all methods.
+- **One seed.** The spread over seeds is not measured yet.
+- **Survey mistakes are synthetic,** and the points lie closer together than in many field surveys.
+- **Generated sections do not replace a survey.** They are suggestions for an engineer to check.
+
+## Differences from my earlier internship tool
+
+My earlier tool updated HEC-RAS geometry files from an Excel survey with fixed rules. This project is
+written from scratch, and contains no code or data from that work.
+
+| | Earlier tool | This project |
+|---|---|---|
+| Missing section | Copies the nearest section | Predicts it from up to 8 neighbours, with a range |
+| Reach lengths of a new section | Copied, so the river became longer | The distance is split between both sections |
+| Order of stations | Not really checked | Checked, equal stations allowed |
+| Missing bank stations | First and last point, silently | Flagged for review |
+| Survey mistakes | Not checked | Flagged, never changed |
+| Evidence | None | Tested on unseen rivers against baselines |
+
+Reading Excel surveys and the user interface are not part of this project yet.
