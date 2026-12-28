@@ -1,0 +1,3 @@
+# PyTorch is kept apart from requirements.txt, because the right build depends on the
+# computer. On Windows this line installs the CPU version (about 130 MB), which is enough.
+torch==2.15.0

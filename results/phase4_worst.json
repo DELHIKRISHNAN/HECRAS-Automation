@@ -1,0 +1,143 @@
+{
+  "sections": 3018,
+  "worst_5_percent_median": {
+    "section_height_m": 17.268443999999995,
+    "section_width_m": 351.55632000000014,
+    "width_unlike_neighbours": 0.17782041562930698,
+    "end_height_unlike_neighbours_m": 3.610737000000004,
+    "distance_to_nearest_m": 138.98880000000003,
+    "rmse_m": 3.9045445388260527,
+    "rmse_m_linear": 4.297968674324081
+  },
+  "all_median": {
+    "section_height_m": 8.311895999999997,
+    "section_width_m": 279.3492000000001,
+    "width_unlike_neighbours": 0.13238130389127206,
+    "end_height_unlike_neighbours_m": 1.2070080000000019,
+    "distance_to_nearest_m": 131.67360000000008,
+    "rmse_m": 1.120283133325287,
+    "rmse_m_linear": 1.1647782237120767
+  },
+  "rank_correlation_with_rmse": {
+    "section_height_m": 0.7271033728006865,
+    "section_width_m": 0.10659548169785883,
+    "width_unlike_neighbours": 0.05203972086641123,
+    "end_height_unlike_neighbours_m": 0.46438138125508177,
+    "distance_to_nearest_m": 0.17711452946931963,
+    "rmse_m_linear": 0.9664725278489085
+  },
+  "share_of_worst_5_percent_also_in_worst_5_percent_of_linear": 0.8533333333333334,
+  "rivers_in_worst_10": 9,
+  "worst_10": [
+    {
+      "river_id": "ble_12090301/Model/Alum Creek-Colorado River/WILLOW CREEK/WILLOW CREEK/Reach-1",
+      "river_station": "36133",
+      "rmse_m": 12.645,
+      "rmse_m_linear": 12.238,
+      "section_height_m": 30.184,
+      "section_width_m": 2333.366,
+      "width_unlike_neighbours": 0.506,
+      "end_height_unlike_neighbours_m": 13.662,
+      "distance_to_nearest_m": 185.318
+    },
+    {
+      "river_id": "ble_12090301/Model/Alum Creek-Colorado River/ALUM 378/ALUM 378/Reach-1",
+      "river_station": "10525",
+      "rmse_m": 10.821,
+      "rmse_m_linear": 13.03,
+      "section_height_m": 15.338,
+      "section_width_m": 822.564,
+      "width_unlike_neighbours": 0.211,
+      "end_height_unlike_neighbours_m": 11.827,
+      "distance_to_nearest_m": 116.738
+    },
+    {
+      "river_id": "ble_12090301/Model/Alum Creek-Colorado River/ALUM 238/ALUM 238/Reach-1",
+      "river_station": "3941",
+      "rmse_m": 8.385,
+      "rmse_m_linear": 7.621,
+      "section_height_m": 30.34,
+      "section_width_m": 350.398,
+      "width_unlike_neighbours": 0.194,
+      "end_height_unlike_neighbours_m": 1.016,
+      "distance_to_nearest_m": 202.692
+    },
+    {
+      "river_id": "ble_12090301/Model/Alum Creek-Colorado River/LITTLE PINEY CREEK/LITTLE PINEY CRE/Reach-1",
+      "river_station": "8513",
+      "rmse_m": 7.235,
+      "rmse_m_linear": 8.854,
+      "section_height_m": 21.351,
+      "section_width_m": 231.618,
+      "width_unlike_neighbours": 0.51,
+      "end_height_unlike_neighbours_m": 3.331,
+      "distance_to_nearest_m": 148.438
+    },
+    {
+      "river_id": "ble_12090301/Model/Alum Creek-Colorado River/COLORADO RIVER TRIBUTARY 1/COLORADO RIVER T/Reach-1",
+      "river_station": "2520",
+      "rmse_m": 6.728,
+      "rmse_m_linear": 8.64,
+      "section_height_m": 24.097,
+      "section_width_m": 871.789,
+      "width_unlike_neighbours": 0.273,
+      "end_height_unlike_neighbours_m": 3.096,
+      "distance_to_nearest_m": 215.189
+    },
+    {
+      "river_id": "ble_12090301/Model/Alum Creek-Colorado River/MILL CREEK/MILL CREEK/Reach-1",
+      "river_station": "2538",
+      "rmse_m": 6.701,
+      "rmse_m_linear": 6.952,
+      "section_height_m": 32.321,
+      "section_width_m": 191.262,
+      "width_unlike_neighbours": 0.194,
+      "end_height_unlike_neighbours_m": 2.574,
+      "distance_to_nearest_m": 132.588
+    },
+    {
+      "river_id": "ble_12090301/Model/Alum Creek-Colorado River/REEDS CREEK/REEDS CREEK/Reach-1",
+      "river_station": "3733",
+      "rmse_m": 6.692,
+      "rmse_m_linear": 6.795,
+      "section_height_m": 11.762,
+      "section_width_m": 121.92,
+      "width_unlike_neighbours": 1.691,
+      "end_height_unlike_neighbours_m": 2.261,
+      "distance_to_nearest_m": 266.09
+    },
+    {
+      "river_id": "ble_12090301/Model/Alum Creek-Colorado River/ALUM 183/ALUM 183/Reach-1",
+      "river_station": "27921",
+      "rmse_m": 6.524,
+      "rmse_m_linear": 6.432,
+      "section_height_m": 27.316,
+      "section_width_m": 232.867,
+      "width_unlike_neighbours": 0.292,
+      "end_height_unlike_neighbours_m": 10.084,
+      "distance_to_nearest_m": 127.406
+    },
+    {
+      "river_id": "ble_12090301/Model/Alum Creek-Colorado River/ALUM CREEK/ALUM CREEK/Reach-1",
+      "river_station": "21011",
+      "rmse_m": 6.332,
+      "rmse_m_linear": 6.839,
+      "section_height_m": 37.829,
+      "section_width_m": 2402.22,
+      "width_unlike_neighbours": 0.336,
+      "end_height_unlike_neighbours_m": 9.908,
+      "distance_to_nearest_m": 239.878
+    },
+    {
+      "river_id": "ble_12090301/Model/Alum Creek-Colorado River/ALUM 238/ALUM 238/Reach-1",
+      "river_station": "8199",
+      "rmse_m": 6.298,
+      "rmse_m_linear": 5.949,
+      "section_height_m": 27.895,
+      "section_width_m": 457.962,
+      "width_unlike_neighbours": 0.22,
+      "end_height_unlike_neighbours_m": 7.002,
+      "distance_to_nearest_m": 195.682
+    }
+  ]
+}

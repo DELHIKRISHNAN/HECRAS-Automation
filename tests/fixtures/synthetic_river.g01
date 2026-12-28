@@ -1,0 +1,63 @@
+Geom Title=SYNTHETIC test river (hand-written, not real data)
+Program Version=4.10
+
+River Reach=Test River      ,Main            
+Reach XY= 2 
+           1000.           2000.           1000.           1000.
+Rch Text X Y=1000,1500
+
+Type RM Length L Ch R = 1 ,1000    ,90,100,110
+BEGIN DESCRIPTION:
+SYNTHETIC upstream section
+END DESCRIPTION:
+XS GIS Cut Line=2
+            900.           2000.           1100.           2000.
+#Sta/Elev= 6 
+       0      20      10      10      10       5      30       5      30      10
+      40      20
+#Mann= 3 ,-1 , 0 
+       0     .06       0      10     .03       0      30     .06       0
+Bank Sta=10,30
+#XS Ineff= 1 , 0 
+       0       5      12
+Permanent Ineff=
+       F
+XS Rating Curve= 0 ,0
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,900     ,200,200,200
+#Sta/Elev= 4 
+10000.2510001.7510010.2510002.7510020.2510003.7510030.2510004.75
+#Mann= 1 ,-1 , 0 
+10000.25     .04       0
+Bank Sta=10010.25,10020.25
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 3 ,800     ,,,
+BEGIN DESCRIPTION:
+SYNTHETIC bridge: must never be changed
+END DESCRIPTION:
+Bridge Culvert-0,0,-1,-1, 0 
+Deck Dist Width WeirC Skew NumUp NumDn MinLoCord MaxHiCord MaxSubmerge Is_Ogee
+5,20,2.6,0, 2, 2, , , 0.95, 0, 0,0,,
+       0      40
+      12      12
+
+Type RM Length L Ch R = 1 ,700     ,100,100,100
+#Sta/Elev= 3 
+       0       9       5       1      10       9
+#Mann= 1 , 0 , 0 
+       0     .04       0
+Bank Sta=,
+Exp/Cntr=0.3,0.1
+
+Type RM Length L Ch R = 1 ,600.5*  ,0,0,0
+#Sta/Elev= 3 
+       0       8       5       0      10       8
+#Mann= 1 , 0 , 0 
+       0     .04       0
+Bank Sta=0,10
+Exp/Cntr=0.3,0.1
+
+Chan Stop Cuts=-1 
+Unknown Future Keyword=café

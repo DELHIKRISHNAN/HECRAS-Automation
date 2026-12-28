@@ -1,0 +1,2 @@
+file,source,url,date_downloaded,licence_or_terms,units,notes
+ble_12090301/12090301_Models.zip,"FEMA Base Level Engineering, HUC8 12090301 Lower Colorado-Cummins (Texas)",https://ebfedata.s3.amazonaws.com/12090301_LowerColoradoCummins/12090301_Models.zip,2026-12-28,"Not confirmed yet: no terms file in the archive",feet (English Units in all 2378 .prj files),"290650116 bytes; sha256 2d5eb9083562059e7ba9b43f68ea28aa0df0a317356bf14091ce82f46403121c; 76 of 2455 geometry files are leftover Backup.g01 files"

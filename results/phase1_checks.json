@@ -1,0 +1,44 @@
+{
+  "archive": "12090301_Models.zip",
+  "counts": {
+    "files": 2455,
+    "files_named_backup": 76,
+    "identical_round_trips": 2455,
+    "sections": 45847,
+    "interpolated_sections": 2,
+    "structures": 0,
+    "sections_with_errors": 7,
+    "sections_rewritten": 45835,
+    "sections_refused": 12,
+    "insert_length_kept": 2455
+  },
+  "issues": {
+    "error: not a number": 5,
+    "error: manning value": 1,
+    "error: no manning": 2,
+    "review: bank at ends": 21,
+    "error: too few points": 1,
+    "review: bank unknown": 6
+  },
+  "files_that_could_not_be_read": [],
+  "largest_change_after_rewrite_feet": 0.0004000000000132786,
+  "comparison_with_hecras": {
+    "rows": 248100,
+    "area": {
+      "explained_by_rounding_share": 0.9967,
+      "within_1_percent_share": 0.9984,
+      "median_abs_error_percent": 0.079,
+      "p95_abs_error_percent": 0.333,
+      "max_abs_error_percent": 131.673,
+      "median_signed_error_percent": 0.001
+    },
+    "conveyance": {
+      "explained_by_rounding_share": 0.9017,
+      "within_1_percent_share": 0.9601,
+      "median_abs_error_percent": 0.121,
+      "p95_abs_error_percent": 0.808,
+      "max_abs_error_percent": 361.086,
+      "median_signed_error_percent": -0.013
+    }
+  }
+}

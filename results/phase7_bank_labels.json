@@ -1,0 +1,50 @@
+{
+  "sections_with_a_note": 39812,
+  "notes": {
+    "Field data contains a calculated trapezoidal channel": 39812
+  },
+  "sections_with_results": 44860,
+  "banks_exactly_on_a_ground_point": 1.0,
+  "one_level_explains_both_banks": 0.8478377173428444,
+  "the_same_after_moving_one_bank": 0.23147570218457422,
+  "tolerance_m": 0.030480000000000004,
+  "lower_bank_minus_water_level": {
+    "10-year": {
+      "median_m": 0.015240000000003466,
+      "median_absolute_m": 0.09144000000000346,
+      "share_within_tolerance": 0.2275078020508248
+    },
+    "25-year": {
+      "median_m": -0.21335999999999655,
+      "median_absolute_m": 0.24688800000000072,
+      "share_within_tolerance": 0.05323227819884084
+    },
+    "50-year": {
+      "median_m": -0.3840479999999972,
+      "median_absolute_m": 0.4084319999999924,
+      "share_within_tolerance": 0.026415514935354437
+    },
+    "100-year": {
+      "median_m": -0.5547359999999979,
+      "median_absolute_m": 0.5730239999999986,
+      "share_within_tolerance": 0.015648684797146678
+    },
+    "500-year": {
+      "median_m": -0.9418319999999925,
+      "median_absolute_m": 0.954024000000016,
+      "share_within_tolerance": 0.0053276861346411054
+    }
+  },
+  "moved_bank_minus_10_year_level": {
+    "median_m": -0.10058400000001248,
+    "median_absolute_m": 0.20421600000000487,
+    "share_within_tolerance": 0.11515827017387427
+  },
+  "both_banks_exactly_at_the_water_edge": {
+    "10-year": 0.3742086491306286,
+    "25-year": 0.08154257690592956,
+    "50-year": 0.044984395898350425,
+    "100-year": 0.02770842621489077,
+    "500-year": 0.013129736959429336
+  }
+}

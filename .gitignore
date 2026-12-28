@@ -1,0 +1,27 @@
+# Company code, company surveys and the project brief. Never publish.
+private/
+
+# River models and surveys can be large or confidential, so they are ignored
+# by default. Small checked files may be added under tests/fixtures/.
+*.g[0-9][0-9]
+*.xls
+*.xlsx
+*.zip
+!tests/fixtures/**
+
+# Downloaded and derived data (MANIFEST.csv and notes are kept)
+data/raw/
+data/processed/
+
+# Model weights
+checkpoints/
+*.pt
+*.onnx
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/

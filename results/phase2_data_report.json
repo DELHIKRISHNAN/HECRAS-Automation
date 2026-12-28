@@ -1,0 +1,112 @@
+{
+  "sources": {
+    "ble_12090301": "terrain"
+  },
+  "rivers": 2329,
+  "sections": 38349,
+  "removed": {
+    "exact duplicate": 1343,
+    "shares ground with a protected split (train)": 127,
+    "river too short": 21,
+    "same place, other version": 8,
+    "interpolated (marked *)": 2,
+    "invalid values": 1,
+    "shares ground with a protected split (calibration)": 1,
+    "shares ground with a protected split (validation)": 0
+  },
+  "splits": {
+    "train": {
+      "rivers": 1285,
+      "sections": 20270,
+      "watersheds": [
+        "Clear Creek-Colorado River",
+        "Piney Creek-Colorado River",
+        "Rabbs Creek-Colorado River",
+        "Willbarger Creek-Colorado River"
+      ]
+    },
+    "validation": {
+      "rivers": 255,
+      "sections": 6254,
+      "watersheds": [
+        "Buckners Creek-Colorado River"
+      ]
+    },
+    "calibration": {
+      "rivers": 609,
+      "sections": 8447,
+      "watersheds": [
+        "Walnut Creek-Colorado River"
+      ]
+    },
+    "test": {
+      "rivers": 180,
+      "sections": 3378,
+      "watersheds": [
+        "Alum Creek-Colorado River"
+      ]
+    }
+  },
+  "rivers_in_several_watersheds": [
+    "COLORADO RIVER"
+  ],
+  "sections_per_river": {
+    "min": 3.0,
+    "p5": 3.0,
+    "median": 9.0,
+    "p95": 58.0,
+    "max": 344.0
+  },
+  "points_per_section": {
+    "min": 6.0,
+    "p5": 57.0,
+    "median": 140.0,
+    "p95": 389.0,
+    "max": 490.0
+  },
+  "distance_between_sections_m": {
+    "min": 1.83,
+    "p5": 52.12,
+    "median": 145.08,
+    "p95": 337.72,
+    "max": 31368.8
+  },
+  "section_width_m": {
+    "min": 30.48,
+    "p5": 131.62,
+    "median": 336.35,
+    "p95": 1004.24,
+    "max": 9938.73
+  },
+  "channel_width_m": {
+    "min": 1.37,
+    "p5": 12.22,
+    "median": 67.09,
+    "p95": 311.78,
+    "max": 2920.2
+  },
+  "section_height_m": {
+    "min": 0.15,
+    "p5": 2.97,
+    "median": 7.05,
+    "p95": 17.54,
+    "max": 70.88
+  },
+  "rmse_to_line_between_neighbours_m": {
+    "min": 0.07,
+    "p5": 0.32,
+    "median": 0.85,
+    "p95": 2.4,
+    "max": 14.8
+  },
+  "suspiciously_linear_sections": 0,
+  "share_with_flat_bed": 0.9948,
+  "share_with_flat_bed_centred_on_station_5000_ft": 0.9894,
+  "most_common_flat_bed_widths_ft": {
+    "7": 13557,
+    "4": 6490,
+    "11": 3930,
+    "6": 3278
+  },
+  "share_with_channel_centre_near_station_5000_ft": 0.619
+}
