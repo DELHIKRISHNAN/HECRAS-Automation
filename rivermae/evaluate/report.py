@@ -7,6 +7,7 @@ so a text can never disagree with the results.
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 from rivermae.config import CONFIG
@@ -122,6 +123,7 @@ def numbers() -> dict[str, str]:
     first, validation = load("phase4_first_version_test"), load("phase4_model_validation")
     worst, ranges = load("phase4_worst"), load("phase5_uncertainty")
     errors, banks = load("phase6_survey_errors"), load("phase7_bank_labels")
+    onnx = load("phase8_onnx")
     one, linear = test["summary"]["1"][MAIN], test["summary"]["1"]["linear"]
     gain = test["difference_from_linear"][MAIN]["rmse_m"]["1"]
     bed_gain = test["difference_from_linear_lowest"][MAIN]["bed_error_m"]["1"]
@@ -183,6 +185,9 @@ def numbers() -> dict[str, str]:
         "exact_10": percent(banks["both_banks_exactly_at_the_water_edge"]["10-year"], 0),
         "exact_25": percent(banks["both_banks_exactly_at_the_water_edge"]["25-year"], 0),
         "bank_gap_cm": f"{100 * abs(levels['10-year']['median_m']):.0f}",
+        "onnx_sections": f"{onnx['compared_sections']}",
+        "onnx_mm": f"{math.ceil(1000 * max(onnx['largest_difference_m'].values()))}",
+        "onnx_ms": f"{onnx['time_per_gap']['onnx']['median_ms']:.0f}",
         "trapezoids": f"{banks['sections_with_a_note']}",
     }
 

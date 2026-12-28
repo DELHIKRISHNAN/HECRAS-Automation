@@ -12,7 +12,11 @@ hierarchical data", 2023).
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import numpy as np
+
+from rivermae.config import CONFIG
 
 
 def conformal_factor(scores: np.ndarray, rivers: np.ndarray, coverage: float) -> float:
@@ -34,3 +38,14 @@ def conformal_factor(scores: np.ndarray, rivers: np.ndarray, coverage: float) ->
     # The small number forgives rounding errors of the sum.
     position = int(np.searchsorted(reached, coverage - 1e-9))
     return float(scores.ravel()[order[position]]) if position < len(order) else float("inf")
+
+
+def typical_error(
+    profile: Sequence[float],
+    weights: Sequence[float],
+    scale: np.ndarray,
+    disagreement: np.ndarray,
+) -> np.ndarray:
+    """Error to expect at each of the 64 points, in metres: the shape of the ranges."""
+    a, b, c = weights
+    return np.maximum(a * scale * np.array(profile) + b * disagreement + c, CONFIG.min_spread)

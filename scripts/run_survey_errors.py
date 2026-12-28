@@ -17,6 +17,7 @@ from rivermae.data.store import load_dataset
 from rivermae.evaluate.summary import with_intervals
 from rivermae.model.dataset import SectionTable
 from rivermae.model.train import load_model
+from rivermae.tasks.rules import level_score, robust_z, spike_scores
 from rivermae.tasks.survey_errors import (
     LEVEL_MISTAKES,
     POINT_MISTAKES,
@@ -24,14 +25,11 @@ from rivermae.tasks.survey_errors import (
     as_cases,
     average_precision,
     expect,
-    level_score,
     linear_residuals,
     points_to_mistake,
     precision_recall,
     range_scores,
     residuals,
-    robust_z,
-    spike_scores,
     surveys_of,
 )
 from rivermae.uncertainty.conformal import conformal_factor

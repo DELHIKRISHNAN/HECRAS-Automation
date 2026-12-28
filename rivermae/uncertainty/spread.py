@@ -20,6 +20,7 @@ from rivermae.evaluate.metrics import elevation_at
 from rivermae.model.dataset import SectionTable, gap_batches
 from rivermae.model.mae import Output, RiverMAE
 from rivermae.model.tokens import VIEWS, Inputs, point_offsets
+from rivermae.uncertainty.conformal import typical_error
 
 
 @dataclass
@@ -115,9 +116,7 @@ class Spread:
 
     def __call__(self, cases: Cases) -> np.ndarray:
         """Typical error in metres at the 64 predicted points."""
-        a, b, c = self.weights
-        size = a * cases.scale * np.array(self.profile) + b * cases.disagreement + c
-        return np.maximum(size, CONFIG.min_spread)
+        return typical_error(self.profile, self.weights, cases.scale, cases.disagreement)
 
 
 CONSTANT = Spread((0.0,) * 64, (0.0, 0.0, 1.0))

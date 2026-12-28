@@ -14,7 +14,8 @@ from rivermae.data.clean import River
 from rivermae.evaluate.gaps import centred
 from rivermae.evaluate.metrics import elevation_at
 from rivermae.model.masking import random_mask
-from rivermae.model.tokens import TOKENS, Windows, section_numbers
+from rivermae.model.tokens import Windows
+from rivermae.model.window import TOKENS, section_numbers, window_around
 
 
 @dataclass
@@ -100,13 +101,6 @@ def mirror(windows: Windows, truth: Truth, chosen: Tensor) -> tuple[Windows, Tru
         torch.where(flip, -truth.offsets.flip(-1), truth.offsets),
         torch.where(flip, truth.levels.flip(-1), truth.levels),
     )
-
-
-def window_around(start: int, length: int, sections: int, size: int) -> tuple[int, int]:
-    """First row and number of rows of a window with the hidden run near its middle."""
-    count = min(size, sections)
-    first = start - (count - length + 1) // 2
-    return min(max(first, 0), sections - count), count
 
 
 def gap_batches(table: SectionTable, length: int, config: Config) -> Iterator[tuple]:

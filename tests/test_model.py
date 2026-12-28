@@ -18,16 +18,9 @@ from rivermae.model.dataset import SectionTable, gap_batches, mirror, training_b
 from rivermae.model.infer import make_predictor, window_of
 from rivermae.model.mae import RiverMAE
 from rivermae.model.masking import patches, random_mask, stretch, whole_sections
-from rivermae.model.tokens import (
-    PATCHES,
-    TOKENS,
-    Windows,
-    level_at,
-    point_offsets,
-    prepare,
-    section_numbers,
-)
+from rivermae.model.tokens import Windows, level_at, point_offsets, prepare
 from rivermae.model.train import ground_error, load_log, loss_of, train
+from rivermae.model.window import PATCHES, TOKENS, section_numbers
 
 SMALL = replace(CONFIG, encoder_dim=32, decoder_dim=32, encoder_layers=1, decoder_layers=1)
 

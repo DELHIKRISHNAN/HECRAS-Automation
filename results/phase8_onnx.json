@@ -1,0 +1,28 @@
+{
+  "compared_sections": 16863,
+  "largest_difference_m": {
+    "elevation": 3.0517578125e-05,
+    "offset": 0.0009555816650390625,
+    "range": 0.00013446622245272266
+  },
+  "file_megabytes": 9.9,
+  "time_per_gap": {
+    "onnx": {
+      "median_ms": 6.5,
+      "p95_ms": 7.0
+    },
+    "pytorch": {
+      "median_ms": 7.7,
+      "p95_ms": 8.4
+    }
+  },
+  "computer": {
+    "system": "Linux",
+    "processors": 2,
+    "gpu": false
+  },
+  "versions": {
+    "torch": "2.15.0",
+    "onnxruntime": "1.32.0"
+  }
+}

@@ -16,7 +16,8 @@ from torch import Tensor, nn
 
 from rivermae.baselines.pca_gp import PARTS
 from rivermae.config import CONFIG, Config
-from rivermae.model.tokens import PATCHES, POINTS, TOKENS, VIEWS, Inputs, Windows, prepare
+from rivermae.model.tokens import VIEWS, Inputs, Windows, prepare
+from rivermae.model.window import PATCHES, POINTS, TOKENS
 
 WAVELENGTHS_KM = torch.logspace(math.log10(0.2), math.log10(50), 12)
 TYPICAL_LOG_WIDTH = 4.0  # brings the logarithm of the widths near zero
@@ -71,6 +72,7 @@ class RiverMAE(nn.Module):
         """All sizes come from the config."""
         super().__init__()
         self.config = config
+        self.keep_all_slots = False  # True for the export, which needs fixed sizes
         wide, narrow = config.encoder_dim, config.decoder_dim
         self.read_patch = nn.Linear(config.patch_points, wide)
         # The width token also carries the scale, or the model could not know metres.
@@ -118,7 +120,9 @@ class RiverMAE(nn.Module):
         flat = seen.flatten(1)
         # Windows hide different numbers of tokens. Visible ones are moved to the front
         # and cut to the longest, and the attention ignores what is left over.
-        order = flat.int().argsort(dim=1, descending=True, stable=True)[:, : int(flat.sum(1).max())]
+        slots = torch.arange(flat.shape[1], device=flat.device)
+        longest = flat.shape[1] if self.keep_all_slots else int(flat.sum(1).max())
+        order = (slots + flat.shape[1] * (~flat)).argsort(dim=1)[:, :longest]
         wide = order[..., None].expand(-1, -1, tokens.shape[-1])
         kept = flat.gather(1, order)
         encoded = self.encoder(tokens.gather(1, wide), src_key_padding_mask=~kept)

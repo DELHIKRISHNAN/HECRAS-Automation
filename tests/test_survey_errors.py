@@ -10,19 +10,17 @@ from test_baselines import make_river
 from rivermae.data.clean import River
 from rivermae.model.dataset import SectionTable
 from rivermae.model.mae import RiverMAE
+from rivermae.tasks.rules import level_score, robust_z, spike_scores
 from rivermae.tasks.survey_errors import (
     LEVEL_MISTAKES,
     POINT_MISTAKES,
     Survey,
     average_precision,
     expect,
-    level_score,
     linear_residuals,
     points_to_mistake,
     precision_recall,
     residuals,
-    robust_z,
-    spike_scores,
     surveys_of,
 )
 

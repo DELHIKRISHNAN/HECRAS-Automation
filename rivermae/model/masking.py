@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from rivermae.config import Config
-from rivermae.model.tokens import PATCHES, TOKENS
+from rivermae.model.window import PATCHES, TOKENS
 
 
 def random_mask(sections: int, rng: np.random.Generator, config: Config) -> np.ndarray:

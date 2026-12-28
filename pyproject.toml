@@ -13,6 +13,8 @@ dependencies = ["numpy", "pandas", "scipy", "scikit-learn", "matplotlib"]
 dev = ["pytest", "ruff"]
 model = ["torch"]
 report = ["reportlab"]
+export = ["onnx", "onnxscript"]
+app = ["onnxruntime", "streamlit", "openpyxl"]
 
 [tool.setuptools.packages.find]
 include = ["rivermae*"]

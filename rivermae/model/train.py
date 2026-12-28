@@ -17,7 +17,8 @@ from rivermae.config import CONFIG, Config
 from rivermae.data.clean import River
 from rivermae.model.dataset import SectionTable, Truth, gap_batches, training_batches
 from rivermae.model.mae import Output, RiverMAE
-from rivermae.model.tokens import PATCHES, Inputs, Windows, level_at, point_offsets
+from rivermae.model.tokens import Inputs, Windows, level_at, point_offsets
+from rivermae.model.window import PATCHES
 from rivermae.seeding import seed_everything
 
 Batch = tuple[Windows, Truth]

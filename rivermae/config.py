@@ -99,5 +99,9 @@ class Config:
     # Phase 7: are the bank stations real?
     level_tolerance_ft: float = 0.1  # between a bank and a computed water level
 
+    # Phase 8: the tool
+    gap_factor: float = 1.5  # a gap this much longer than usual may miss a section
+    app_model: str = "main_42"
+
 
 CONFIG = Config()

@@ -12,17 +12,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-import numpy as np
 import torch
 from torch import Tensor
 
-from rivermae.baselines.pca_gp import PARTS, PLACES, describe
-from rivermae.config import CONFIG
-from rivermae.data.clean import Section
+from rivermae.baselines.pca_gp import PLACES
+from rivermae.model.window import PATCHES
 
-POINTS = PARTS * CONFIG.gp_points_per_part
-PATCHES = POINTS // CONFIG.patch_points
-TOKENS = PATCHES + 1  # the last token of a section holds its widths
 MIN_SCALE = 0.5  # metres; very flat rivers would otherwise blow up small errors
 VIEWS = 6  # neighbours in the ground view: the 3 nearest upstream and 3 downstream
 
@@ -53,12 +48,6 @@ class Inputs:
     ground: Tensor  # B S P 8 VIEWS, neighbours at the same offsets, minus `base_patches`
     ground_place: Tensor  # B S VIEWS, km to each of these neighbours
     ground_known: Tensor  # B S VIEWS, False if there is no such neighbour
-
-
-def section_numbers(section: Section) -> tuple[np.ndarray, np.ndarray]:
-    """64 elevations and 4 widths, in metres."""
-    numbers, bed = describe(section)
-    return (numbers[:-PARTS] + bed).astype(np.float32), np.exp(numbers[-PARTS:]).astype(np.float32)
 
 
 def prepare(windows: Windows, use_distance: bool = True) -> Inputs:
@@ -128,10 +117,13 @@ def _between(values: Tensor, place: Tensor, seen: Tensor) -> Tensor:
     If a token is visible on one side only, that one is copied. For a visible token,
     the result is the token itself.
     """
-    slots = torch.arange(values.shape[1], device=values.device)[None, :, None]
-    before = torch.where(seen, slots, -1).cummax(1).values
     far = values.shape[1]
-    after = torch.where(seen, slots, far).flip(1).cummin(1).values.flip(1)
+    slots = torch.arange(far, device=values.device)
+    # Every slot is compared with every other slot. ONNX has no running maximum.
+    upstream = (slots[None, :] <= slots[:, None])[None, :, :, None]
+    others = slots[None, None, :, None]
+    before = torch.where(seen[:, None] & upstream, others, -1).amax(2)
+    after = torch.where(seen[:, None] & upstream.transpose(1, 2), others, far).amin(2)
     before, after = (
         torch.where(before < 0, after, before),
         torch.where(after == far, before, after),
@@ -150,7 +142,10 @@ def _between(values: Tensor, place: Tensor, seen: Tensor) -> Tensor:
 def _neighbours(complete: Tensor) -> tuple[Tensor, Tensor]:
     """For every slot, the slots of the 3 nearest complete sections on each side."""
     size = complete.shape[1]
-    listed = complete.int().argsort(dim=1, descending=True, stable=True)  # complete ones first
+    # Complete sections first, each group in river order. No two keys are equal, so the
+    # result does not depend on how a library sorts ties.
+    slots = torch.arange(size, device=complete.device)
+    listed = (slots + size * (~complete)).argsort(dim=1)
     total = complete.sum(1)[:, None, None]
     before = (complete.cumsum(1) - complete.int())[..., None]
     steps = torch.arange(1, VIEWS // 2 + 1, device=complete.device)
@@ -187,7 +182,8 @@ def point_offsets(widths: Tensor) -> Tensor:
 
 def level_at(offsets: Tensor, levels: Tensor, wanted: Tensor) -> Tensor:
     """Elevation at the wanted offsets, like numpy.interp but with gradients."""
-    right = torch.searchsorted(offsets.detach().contiguous(), wanted.contiguous())
+    # How many points lie left of each place. The same as searchsorted, which ONNX lacks.
+    right = (offsets.detach()[..., None, :] < wanted[..., None]).sum(-1)
     right = right.clamp(1, offsets.shape[-1] - 1)
     x0, x1 = offsets.gather(-1, right - 1), offsets.gather(-1, right)
     z0, z1 = levels.gather(-1, right - 1), levels.gather(-1, right)

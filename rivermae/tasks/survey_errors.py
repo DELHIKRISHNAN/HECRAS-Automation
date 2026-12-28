@@ -15,18 +15,18 @@ from dataclasses import dataclass, replace
 import numpy as np
 import torch
 
-from rivermae.baselines.linear import predict_linear
 from rivermae.config import CONFIG
 from rivermae.data.clean import River, Section
-from rivermae.evaluate.gaps import Gap, centred
+from rivermae.evaluate.gaps import centred
 from rivermae.evaluate.metrics import elevation_at
-from rivermae.model.dataset import SectionTable, window_around
+from rivermae.model.dataset import SectionTable
 from rivermae.model.mae import RiverMAE
-from rivermae.model.tokens import PATCHES, TOKENS, VIEWS, point_offsets, section_numbers
+from rivermae.model.tokens import VIEWS, point_offsets
+from rivermae.model.window import PATCHES, TOKENS, section_numbers, window_around
+from rivermae.tasks.rules import linear_residual
 from rivermae.uncertainty.spread import Cases, Spread
 
 FEET_PER_METRE = 1 / 0.3048
-MAD_TO_STD = 1.4826  # turns a median absolute deviation into a standard deviation
 
 
 @dataclass(frozen=True)
@@ -118,34 +118,10 @@ LEVEL_MISTAKES = {"level shift": level_shift, "feet and metres": feet_and_metres
 # --- Finding mistakes ---
 
 
-def robust_z(values: np.ndarray) -> np.ndarray:
-    """Distance from the median, in units of the usual distance.
-
-    Mean and standard deviation would not do: one huge mistake would raise both, and
-    hide itself.
-    """
-    centre = np.median(values)
-    noise = MAD_TO_STD * np.median(np.abs(values - centre))
-    return np.abs(values - centre) / max(noise, CONFIG.min_noise)
-
-
-def spike_scores(section: Section) -> np.ndarray:
-    """Baseline without neighbours: distance from the line between the points beside it."""
-    x, z = section.stations, section.elevations
-    bend = np.zeros(len(z))
-    width = x[2:] - x[:-2]
-    share = np.where(width > 0, (x[1:-1] - x[:-2]) / np.where(width > 0, width, 1), 0.5)
-    bend[1:-1] = z[1:-1] - (z[:-2] + share * (z[2:] - z[:-2]))
-    bend[0], bend[-1] = z[0] - z[1], z[-1] - z[-2]
-    return robust_z(bend)
-
-
 def linear_residuals(survey: Survey, river: River) -> np.ndarray:
     """Measured minus linear interpolation of the two neighbouring sections."""
     sections, i = river.sections, survey.position
-    gap = Gap((sections[i - 1],), (sections[i + 1],), (sections[i].distance,))
-    guess, shape = predict_linear(gap)[0], centred(survey.section)
-    return shape.elevations - np.interp(shape.offsets, guess.offsets, guess.elevations)
+    return linear_residual(survey.section, sections[i - 1], sections[i + 1])
 
 
 @dataclass(frozen=True)
@@ -253,13 +229,6 @@ def range_scores(surveys: list[Survey], expected: Expected, spread: Spread) -> l
             surveys, residuals(surveys, expected), expected.offsets, sizes, strict=True
         )
     ]
-
-
-def level_score(residual: np.ndarray) -> float:
-    """Is the whole section off? The usual difference, compared with its scatter."""
-    centre = np.median(residual)
-    noise = MAD_TO_STD * np.median(np.abs(residual - centre))
-    return float(abs(centre) / max(noise, CONFIG.min_noise))
 
 
 def points_to_mistake(scores: np.ndarray, survey: Survey) -> bool:
